@@ -22,11 +22,27 @@ class PlayerCommand(commands.Cog):
             player = await self.service.find_player(nome)
             team = await self.service.get_player_team(player)
         except NotFoundError as exc:
-            await interaction.followup.send(embed=create_embed("Jogador não encontrado", str(exc), 0xC0392B))
-            return
+            try:
+                fallback = await self.bot.sportsdb_service.search_player(nome)
+            except APIUnavailableError as sportsdb_exc:
+                await interaction.followup.send(embed=create_embed("Jogador não encontrado", f"{exc}\n{sportsdb_exc}", 0xC0392B))
+                return
+            if fallback is None:
+                await interaction.followup.send(embed=create_embed("Jogador não encontrado", str(exc), 0xC0392B))
+                return
+            player = self.bot.sportsdb_service.to_player_profile(fallback)
+            team = None
         except APIUnavailableError as exc:
-            await interaction.followup.send(embed=create_embed("API indisponível", str(exc), 0xC0392B))
-            return
+            try:
+                fallback = await self.bot.sportsdb_service.search_player(nome)
+            except APIUnavailableError as sportsdb_exc:
+                await interaction.followup.send(embed=create_embed("API indisponível", f"{exc}\n{sportsdb_exc}", 0xC0392B))
+                return
+            if fallback is None:
+                await interaction.followup.send(embed=create_embed("API indisponível", str(exc), 0xC0392B))
+                return
+            player = self.bot.sportsdb_service.to_player_profile(fallback)
+            team = None
 
         full_name = f'{player.get("first_name", "")} {player.get("last_name", "")}'.strip()
         embed = create_embed(full_name)

@@ -27,8 +27,11 @@ class GamesCommand(commands.Cog):
         try:
             games = await self.service.get_games_by_date(target_date)
         except APIUnavailableError as exc:
-            await interaction.followup.send(embed=create_embed("API indisponível", str(exc), 0xC0392B))
-            return
+            try:
+                games = await self.bot.sportsdb_service.get_games_by_date(target_date)
+            except APIUnavailableError as sportsdb_exc:
+                await interaction.followup.send(embed=create_embed("API indisponível", f"{exc}\n{sportsdb_exc}", 0xC0392B))
+                return
 
         if not games:
             await interaction.followup.send(embed=create_embed("Jogos", f"Nenhum jogo encontrado em {format_date_iso(data)}."))
@@ -36,12 +39,20 @@ class GamesCommand(commands.Cog):
 
         embed = create_embed("Jogos da NBA", format_date_iso(data))
         for game in games[:10]:
-            home = game.get("home_team", {})
-            visitor = game.get("visitor_team", {})
-            status = game.get("status", "N/A")
-            score = f'{visitor.get("abbreviation", "VIS")} {game.get("visitor_team_score", 0)} x {game.get("home_team_score", 0)} {home.get("abbreviation", "HOME")}'
+            if "home_team" in game:
+                home = game.get("home_team", {})
+                visitor = game.get("visitor_team", {})
+                status = game.get("status", "N/A")
+                score = f'{visitor.get("abbreviation", "VIS")} {game.get("visitor_team_score", 0)} x {game.get("home_team_score", 0)} {home.get("abbreviation", "HOME")}'
+                title = f'{visitor.get("full_name", "Visitante")} vs {home.get("full_name", "Mandante")}'
+            else:
+                home = {"abbreviation": game.get("strHomeTeamShort") or game.get("strHomeTeam", "HOME"), "full_name": game.get("strHomeTeam", "Mandante")}
+                visitor = {"abbreviation": game.get("strAwayTeamShort") or game.get("strAwayTeam", "VIS"), "full_name": game.get("strAwayTeam", "Visitante")}
+                status = game.get("strStatus") or game.get("strProgress") or "N/A"
+                score = f'{visitor.get("abbreviation", "VIS")} {game.get("intAwayScore", "0")} x {game.get("intHomeScore", "0")} {home.get("abbreviation", "HOME")}'
+                title = f'{visitor.get("full_name", "Visitante")} vs {home.get("full_name", "Mandante")}'
             embed.add_field(
-                name=f'{visitor.get("full_name", "Visitante")} vs {home.get("full_name", "Mandante")}',
+                name=title,
                 value=f"{score}\nStatus: {status}",
                 inline=False,
             )

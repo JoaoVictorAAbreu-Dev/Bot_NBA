@@ -21,11 +21,25 @@ class TeamCommand(commands.Cog):
         try:
             team = await self.service.find_team(nome)
         except NotFoundError as exc:
-            await interaction.followup.send(embed=create_embed("Time não encontrado", str(exc), 0xC0392B))
-            return
+            try:
+                fallback = await self.bot.sportsdb_service.search_team(nome)
+            except APIUnavailableError as sportsdb_exc:
+                await interaction.followup.send(embed=create_embed("Time não encontrado", f"{exc}\n{sportsdb_exc}", 0xC0392B))
+                return
+            if fallback is None:
+                await interaction.followup.send(embed=create_embed("Time não encontrado", str(exc), 0xC0392B))
+                return
+            team = self.bot.sportsdb_service.to_team_profile(fallback)
         except APIUnavailableError as exc:
-            await interaction.followup.send(embed=create_embed("API indisponível", str(exc), 0xC0392B))
-            return
+            try:
+                fallback = await self.bot.sportsdb_service.search_team(nome)
+            except APIUnavailableError as sportsdb_exc:
+                await interaction.followup.send(embed=create_embed("API indisponível", f"{exc}\n{sportsdb_exc}", 0xC0392B))
+                return
+            if fallback is None:
+                await interaction.followup.send(embed=create_embed("API indisponível", str(exc), 0xC0392B))
+                return
+            team = self.bot.sportsdb_service.to_team_profile(fallback)
 
         embed = create_embed(team["full_name"])
         embed.add_field(name="Cidade", value=team.get("city", "N/A"), inline=True)
