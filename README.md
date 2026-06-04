@@ -64,6 +64,12 @@ uvicorn src.webapp:app --reload --host 127.0.0.1 --port 8000
 
 Abra `http://127.0.0.1:8000`.
 
+Atalho Windows:
+
+```bat
+run.bat
+```
+
 ## Comandos
 
 - `/time [nome]`
