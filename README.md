@@ -13,10 +13,12 @@ Bot interativo para fãs da NBA usando `discord.py`, `balldontlie` e `TheSportsD
 ```text
 src/
   bot.py
+  webapp.py
   config.py
   commands/
   services/
   utils/
+frontend/
 ```
 
 ## Requisitos
@@ -48,9 +50,19 @@ pip install -r requirements.txt
 
 ## Execução
 
+Bot:
+
 ```bash
 python -m src.bot
 ```
+
+Dashboard web:
+
+```bash
+uvicorn src.webapp:app --reload --host 127.0.0.1 --port 8000
+```
+
+Abra `http://127.0.0.1:8000`.
 
 ## Comandos
 
@@ -74,3 +86,17 @@ python -m src.bot
 - `/estatisticas` tenta médias de temporada primeiro e faz fallback para últimos jogos.
 - `/time`, `/jogador` e `/jogos` usam `TheSportsDB` como fallback.
 - `/ranking` depende da disponibilidade da rota na sua conta da API.
+
+## Dashboard
+
+O frontend local permite:
+
+- testar `time`, `jogador`, `jogos`, `ranking` e `quiz`
+- verificar se as chaves estão carregadas
+- consultar a API local sem expor tokens no navegador
+
+Arquivos principais:
+
+- `frontend/index.html`
+- `frontend/styles.css`
+- `frontend/app.js`

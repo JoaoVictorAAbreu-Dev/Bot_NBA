@@ -7,9 +7,7 @@ import discord
 from discord.ext import commands
 
 from src.config import ConfigError, get_settings
-from src.services.balldontlie_service import BallDontLieService
-from src.services.http_client import HttpClient
-from src.services.thesportsdb_service import TheSportsDBService
+from src.runtime import AppRuntime, create_runtime
 
 
 EXTENSIONS = (
@@ -23,16 +21,12 @@ EXTENSIONS = (
 
 
 class NBABot(commands.Bot):
-    def __init__(
-        self,
-        service: BallDontLieService,
-        sportsdb_service: TheSportsDBService,
-        guild_id: int | None = None,
-    ) -> None:
+    def __init__(self, runtime: AppRuntime, guild_id: int | None = None) -> None:
         intents = discord.Intents.default()
         super().__init__(command_prefix="!", intents=intents)
-        self.nba_service = service
-        self.sportsdb_service = sportsdb_service
+        self.runtime = runtime
+        self.nba_service = runtime.nba_service
+        self.sportsdb_service = runtime.sportsdb_service
         self.guild_id = guild_id
 
     async def setup_hook(self) -> None:
@@ -46,8 +40,7 @@ class NBABot(commands.Bot):
             await self.tree.sync()
 
     async def close(self) -> None:
-        await self.nba_service.close()
-        await self.sportsdb_service.close()
+        await self.runtime.close()
         await super().close()
 
 
@@ -59,10 +52,8 @@ async def main() -> None:
     except ConfigError as exc:
         raise SystemExit(str(exc)) from exc
 
-    client = HttpClient(settings.balldontlie_api_key)
-    service = BallDontLieService(client)
-    sportsdb_service = TheSportsDBService(settings.thesportsdb_api_key, settings.thesportsdb_league_id)
-    bot = NBABot(service=service, sportsdb_service=sportsdb_service, guild_id=settings.guild_id)
+    runtime = create_runtime(settings)
+    bot = NBABot(runtime=runtime, guild_id=settings.guild_id)
 
     @bot.event
     async def on_ready() -> None:

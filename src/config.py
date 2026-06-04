@@ -24,17 +24,17 @@ class Settings:
 
 
 @lru_cache(maxsize=1)
-def get_settings() -> Settings:
+def get_settings(require_discord_token: bool = True, require_api_key: bool = True) -> Settings:
     discord_token = os.getenv("DISCORD_TOKEN", "").strip()
     api_key = os.getenv("BALLDONTLIE_API_KEY", "").strip()
     thesportsdb_api_key = os.getenv("THESPORTSDB_API_KEY", "123").strip() or "123"
     thesportsdb_league_id_raw = os.getenv("THESPORTSDB_LEAGUE_ID", "4387").strip() or "4387"
     guild_id_raw = os.getenv("DISCORD_GUILD_ID", "").strip()
 
-    if not discord_token:
+    if require_discord_token and not discord_token:
         raise ConfigError("DISCORD_TOKEN ausente no .env")
 
-    if not api_key:
+    if require_api_key and not api_key:
         raise ConfigError("BALLDONTLIE_API_KEY ausente no .env")
 
     guild_id = int(guild_id_raw) if guild_id_raw else None

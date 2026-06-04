@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bot NBA Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb bg-orb-a"></div>
+    <div class="bg-orb bg-orb-b"></div>
+
+    <main class="shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Discord bot / NBA intelligence</p>
+          <h1>Bot NBA Dashboard</h1>
+          <p class="lead">
+            Interface local para validar dados, comandos e saúde das integrações sem expor tokens no navegador.
+          </p>
+        </div>
+        <div class="health-panel glass">
+          <div class="health-row">
+            <span class="dot" id="dot-app"></span>
+            <strong id="health-title">Verificando ambiente</strong>
+          </div>
+          <p id="health-details">Aguarde a checagem inicial.</p>
+          <div class="pill-row">
+            <span class="pill" id="pill-discord">Discord</span>
+            <span class="pill" id="pill-bdl">balldontlie</span>
+            <span class="pill" id="pill-sportsdb">TheSportsDB</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="grid">
+        <article class="glass panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Console</p>
+              <h2>Teste comandos</h2>
+            </div>
+            <select id="mode">
+              <option value="time">/time</option>
+              <option value="player">/jogador</option>
+              <option value="games">/jogos</option>
+              <option value="standings">/ranking</option>
+              <option value="quiz">/quiz</option>
+            </select>
+          </div>
+
+          <div class="form-row" id="form-row">
+            <label class="field">
+              <span>Nome / data</span>
+              <input id="query" type="text" placeholder="Ex: Lakers ou 2026-01-15" />
+            </label>
+          </div>
+
+          <div class="actions">
+            <button id="run">Executar</button>
+            <button id="reset" class="secondary">Limpar</button>
+          </div>
+
+          <div class="quick-links">
+            <button data-sample="time">Lakers</button>
+            <button data-sample="player">LeBron James</button>
+            <button data-sample="games">2026-01-15</button>
+          </div>
+        </article>
+
+        <article class="glass panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Resposta</p>
+              <h2>Saída formatada</h2>
+            </div>
+          </div>
+          <div id="output" class="output">
+            <div class="empty-state">
+              <strong>Pronto para consulta</strong>
+              <p>Escolha um comando e execute para ver a resposta.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid lower">
+        <article class="glass panel">
+          <p class="panel-kicker">Comandos</p>
+          <h2>O que o bot entrega</h2>
+          <div class="cards">
+            <div class="info-card"><strong>/time</strong><span>cidade, conferência, divisão e sigla</span></div>
+            <div class="info-card"><strong>/jogador</strong><span>posição, altura, peso, time e dados básicos</span></div>
+            <div class="info-card"><strong>/jogos</strong><span>partidas da data informada</span></div>
+            <div class="info-card"><strong>/estatisticas</strong><span>médias ou últimos jogos do jogador</span></div>
+            <div class="info-card"><strong>/ranking</strong><span>classificação por conferência</span></div>
+            <div class="info-card"><strong>/quiz</strong><span>perguntas rápidas sobre NBA</span></div>
+          </div>
+        </article>
+
+        <article class="glass panel">
+          <p class="panel-kicker">Setup</p>
+          <h2>Variáveis necessárias</h2>
+          <ul class="checklist">
+            <li><code>DISCORD_TOKEN</code></li>
+            <li><code>BALLDONTLIE_API_KEY</code></li>
+            <li><code>THESPORTSDB_API_KEY</code></li>
+            <li><code>THESPORTSDB_LEAGUE_ID</code></li>
+            <li><code>DISCORD_GUILD_ID</code> opcional</li>
+          </ul>
+          <p class="note">
+            Rode o dashboard com <code>uvicorn src.webapp:app --reload</code> e abra <code>http://127.0.0.1:8000</code>.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <script src="/assets/app.js"></script>
+  </body>
+</html>
